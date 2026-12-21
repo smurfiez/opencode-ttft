@@ -1,0 +1,42 @@
+{
+  "name": "opencode-ttft",
+  "version": "1.0.0",
+  "description": "OpenCode Desktop GUI plugin: TTFT, TPS, ETPS and total time under each assistant turn",
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "opencode-desktop",
+    "ttft",
+    "tps",
+    "etps",
+    "ttfb",
+    "llm"
+  ],
+  "license": "MIT",
+  "type": "commonjs",
+  "exports": {
+    "./gui-experimental": "./plugin.toml"
+  },
+  "files": [
+    "plugin.toml",
+    "init.js",
+    "stats.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "check": "node --check init.js && node --check stats.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/smurfiez/opencode-ttft.git"
+  },
+  "homepage": "https://github.com/smurfiez/opencode-ttft#readme",
+  "bugs": {
+    "url": "https://github.com/smurfiez/opencode-ttft/issues"
+  }
+}
