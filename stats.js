@@ -157,7 +157,7 @@ function measure(messages, messageId, completed) {
     const began = (prompt && timeOf(prompt, "created")) ?? timeOf(steps[0], "created");
     const totalMs = completed !== false && ended != null && began != null ? Math.max(0, ended - began) : null;
 
-    return { ttftMs, tps, etps, totalMs, streaming, steps: steps.length };
+    return { ttftMs, tps, etps, totalMs, startedMs: began, streaming, steps: steps.length };
 }
 
 // Compact duration matching the TUI / debug bar: `850ms`, `12.4s`, `3m 5s`, `2h 10m`, `1d 4h`.

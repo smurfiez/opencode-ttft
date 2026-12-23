@@ -46,8 +46,13 @@ function makeEnv(resource) {
     },
   };
   const Sessions = { Get: (id) => (id === "s1" ? { version: state.version } : null) };
+  const I18n = {
+    // Deterministic stand-in for the host's locale-aware local time format.
+    Date: (ms, style) => `${style}@${ms}`,
+  };
   const ctx = {
-    GetService: (name) => (name === "Server" ? Server : name === "Sessions" ? Sessions : null),
+    GetService: (name) =>
+      name === "Server" ? Server : name === "Sessions" ? Sessions : name === "I18n" ? I18n : null,
     CreateSignal: () => {
       let v = 0;
       return { Fire: () => { v++; }, Version: () => v };
@@ -113,7 +118,7 @@ test("renders TTFT, TPS, ETPS and TOTAL from the newest-first message page", () 
   }));
   const tree = state.slots[0].render(view, { sessionId: "s1", messageId: "a1", completed: true });
   assert.deepEqual(visibleTexts(tree), [
-    "TTFT", "400ms", "·", "TPS", "50.0 tok/s", "·", "ETPS", "41.7 tok/s", "·", "TOTAL", "2.5s",
+    "TTFT", "400ms", "·", "TPS", "50.0 tok/s", "·", "ETPS", "41.7 tok/s", "·", "TOTAL", "2.5s", "·", "START", "time@1000",
   ]);
   assert.equal(flatten(tree)[0].startsWith("[row gap=6 help="), true);
   assert.equal(state.calls[0].path, "/api/session/s1/message?limit=200&order=desc");
@@ -176,7 +181,7 @@ test("paginates newest-first with cursor.next; older pages use a constant versio
   const tree = state.slots[0].render(view, { sessionId: "s1", messageId: "a1", completed: true });
   // TTFT 400ms; TPS = 200 / (2s + 2s) = 50; ETPS = 200 / (2.4s + 2.4s) = 41.67; TOTAL = 6500 - 1000 = 5.5s
   assert.deepEqual(visibleTexts(tree), [
-    "TTFT", "400ms", "·", "TPS", "50.0 tok/s", "·", "ETPS", "41.7 tok/s", "·", "TOTAL", "5.5s",
+    "TTFT", "400ms", "·", "TPS", "50.0 tok/s", "·", "ETPS", "41.7 tok/s", "·", "TOTAL", "5.5s", "·", "START", "time@1000",
   ]);
   assert.deepEqual(state.calls.map((c) => c.version), ["7:0", 0]);
   assert.match(state.calls[1].path, /cursor=c2/);

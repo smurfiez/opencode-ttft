@@ -1,7 +1,7 @@
 // OpenCode Desktop (Rune) GUI plugin: TTFT & tokens per second.
 //
 // Adds a small line under each assistant turn in the session timeline:
-//   TTFT 1.24s · TPS 48.3 tok/s · ETPS 31.2 tok/s · TOTAL 8.7s
+//   TTFT 1.24s · TPS 48.3 tok/s · ETPS 31.2 tok/s · TOTAL 8.7s · START 3:45 PM
 //
 // The slot gives the turn's first assistant message id (stable across steps) and
 // its aggregated tokens/completed flag, but not step timings. Those live on each
@@ -27,11 +27,13 @@ const HELP =
     "TPS: output + reasoning tokens per second while streaming (excludes the wait for the first token).\n" +
     "ETPS: effective TPS — output + reasoning tokens divided by the full request duration " +
     "(dispatch to end of stream, including the wait to the first byte/token).\n" +
-    "TOTAL: total time for the turn — from your prompt to the final step's completion, including tool time.";
+    "TOTAL: total time for the turn — from your prompt to the final step's completion, including tool time.\n" +
+    "START: the local time the turn started (your prompt).";
 
 module.exports = plugin.defineWindow((ctx) => {
     const Server = ctx.GetService("Server");
     const Sessions = ctx.GetService("Sessions");
+    const I18n = ctx.GetService("I18n");
     const changed = ctx.CreateSignal();
 
     // Step timing on the assistant message is written by these durable events.
@@ -110,10 +112,14 @@ module.exports = plugin.defineWindow((ctx) => {
             const tps = measured && measured.tps != null ? stats.formatRate(measured.tps) : null;
             const etps = measured && measured.etps != null ? stats.formatRate(measured.etps) : null;
             const total = measured && measured.totalMs != null ? stats.formatDuration(measured.totalMs) : null;
-            if (ttft == null && tps == null && etps == null && total == null) return null;
+            const anyMetric = ttft != null || tps != null || etps != null || total != null;
+            // START rides along with the metrics: a turn with no output yet shows nothing.
+            const started = anyMetric && measured.startedMs != null ? I18n.Date(measured.startedMs, "time") : null;
+            if (!anyMetric) return null;
 
             const memoVersion =
-                `${ttft ?? ""}|${tps ?? ""}|${etps ?? ""}|${total ?? ""}|${measured.streaming ? "running" : "done"}`;
+                `${ttft ?? ""}|${tps ?? ""}|${etps ?? ""}|${total ?? ""}|${started ?? ""}|` +
+                `${measured.streaming ? "running" : "done"}`;
             return view.Memo(`opencode-ttft:${messageId}`, memoVersion, () => {
                 const children = [];
                 function separator(key) {
@@ -137,6 +143,11 @@ module.exports = plugin.defineWindow((ctx) => {
                     separator("dot-total");
                     children.push(ui.text("TOTAL", LABEL, { key: "total-label" }));
                     children.push(ui.text(total, VALUE, { key: "total" }));
+                }
+                if (started != null) {
+                    separator("dot-started");
+                    children.push(ui.text("START", LABEL, { key: "started-label" }));
+                    children.push(ui.text(started, VALUE, { key: "started" }));
                 }
                 return ui.row(ROW, { help: HELP }, children);
             });

@@ -48,6 +48,7 @@ test("single-step turn: TTFT, TPS and ETPS", () => {
   near(m.etps, 100 / 2.4, "ETPS: 100 tokens over 2.4s total");
   assert.ok(m.etps < m.tps);
   assert.equal(m.totalMs, 2500, "TOTAL: prompt created 1000 -> step completed 3500");
+  assert.equal(m.startedMs, 1000, "START: the prompt's created time");
   assert.equal(stats.formatTtft(m.ttftMs), "400ms");
   assert.equal(stats.formatRate(m.tps), "50.0");
   assert.equal(stats.formatDuration(m.totalMs), "2.5s");
@@ -79,6 +80,7 @@ test("multi-step turn aggregates tokens and durations per step", () => {
   near(m.tps, 75, "TPS: (50 + 100) / (1s + 1s)");
   near(m.etps, 150 / 2.6, "ETPS: 150 / (1.5s + 1.1s)");
   assert.equal(m.totalMs, 3200, "TOTAL: prompt created 1000 -> last step completed 4200");
+  assert.equal(m.startedMs, 1000);
 });
 
 test("hidden reasoning falls back to the request window for TPS; ETPS is always full request time", () => {
@@ -160,6 +162,7 @@ test("legacy session without idle markers ends a turn at the next prompt", () =>
   near(second.tps, 50, "second turn TPS");
   near(second.etps, 50 / 1.5, "second turn ETPS");
   assert.equal(second.totalMs, 1600, "second turn TOTAL: prompt created 5000 -> completed 6600");
+  assert.equal(second.startedMs, 5000, "second turn START: its own prompt, not the first");
 });
 
 test("running turn: partial skips unfinished steps; completed turn with a missing stream end is null", () => {
@@ -235,6 +238,7 @@ test("modern session: consecutive prompts before the first assistant belong to o
   near(m.tps, 50, "TPS");
   near(m.etps, 100 / 2.2, "ETPS");
   assert.equal(m.totalMs, 2400);
+  assert.equal(m.startedMs, 100, "START: the earliest queued prompt");
 });
 
 test("modern session: steering input mid-turn stays in the same turn", () => {

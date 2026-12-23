@@ -1,6 +1,6 @@
 {
   "name": "opencode-ttft",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "OpenCode Desktop GUI plugin: TTFT, TPS, ETPS and total time under each assistant turn",
   "keywords": [
     "opencode",

@@ -1,6 +1,6 @@
 id = "opencode-ttft"
 name = "TTFT & tok/s"
-version = "1.0.0"
+version = "1.1.0"
 contract = "1.14"
 description = "Shows TTFT, TPS, ETPS and total time under each assistant turn"
 entry = "init.js"

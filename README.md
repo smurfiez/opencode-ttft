@@ -3,7 +3,7 @@
 An [OpenCode Desktop](https://opencode.ai) GUI plugin that shows latency and throughput under every assistant turn:
 
 ```text
-TTFT 1.24s · TPS 48.3 tok/s · ETPS 31.2 tok/s · TOTAL 8.7s
+TTFT 1.24s · TPS 48.3 tok/s · ETPS 31.2 tok/s · TOTAL 8.7s · START 3:45 PM
 ```
 
 It lives in the footer slot of each assistant turn (`session.message.footer`) and updates while the turn is still running.
@@ -16,6 +16,7 @@ It lives in the footer slot of each assistant turn (`session.message.footer`) an
 | **TPS** | Generation speed: output + reasoning tokens per second while the model is streaming. | `time.firstToken` → `time.streamed` |
 | **ETPS** | Effective TPS: output + reasoning tokens divided by the full request duration, including the wait for the first token. | `time.created` → `time.streamed` |
 | **TOTAL** | Total Time: wall-clock time for the whole turn, including the first-token wait, streaming, and tool time. | prompt `time.created` → final step `time.completed` |
+| **START** | The local time the turn started — your prompt's timestamp, in your locale's clock format (`15:45` or `3:45 PM`). | prompt `time.created` |
 
 Details:
 
@@ -24,7 +25,7 @@ Details:
 - **TOTAL** uses OpenCode's own turn duration: the prompt that started the turn to the final assistant step's completion. Because it includes tool time, `TOTAL` can be longer than the duration used for ETPS on multi-step turns.
 - The server does not expose a raw provider "first byte" timestamp, so **TTFT** is the time-to-first-byte point it does expose: request dispatch to the first streamed token.
 - Multi-step turns aggregate tokens and durations per step before dividing, weighting each step by its own duration.
-- While a turn is running, TTFT appears as soon as the first token is streamed; TPS and ETPS fill in as steps finish streaming; TOTAL appears once the final step completes.
+- While a turn is running, TTFT appears as soon as the first token is streamed; TPS and ETPS fill in as steps finish streaming; TOTAL appears once the final step completes. START shows with the first metric.
 - Hover the line to see these definitions as a tooltip.
 
 ## Install
